@@ -1,69 +1,16 @@
+
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>外送平台訂閱方案問卷</title>
-  <style>
-    body {
-      font-family: Arial, "Microsoft JhengHei", sans-serif;
-      background: #f7f7f7;
-      margin: 0;
-      padding: 0;
-      line-height: 1.8;
-      color: #222;
-    }
-    .container {
-      max-width: 640px;
-      margin: 80px auto;
-      background: #ffffff;
-      border-radius: 16px;
-      padding: 36px 28px;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
-      text-align: center;
-    }
-    h1 {
-      font-size: 24px;
-      margin-bottom: 18px;
-    }
-    p {
-      font-size: 16px;
-      margin: 10px 0;
-    }
-    button {
-      margin-top: 24px;
-      font-size: 18px;
-      padding: 12px 28px;
-      border: none;
-      border-radius: 10px;
-      background: #222;
-      color: #fff;
-      cursor: pointer;
-    }
-    button:hover {
-      opacity: 0.85;
-    }
-    .note {
-      margin-top: 20px;
-      font-size: 14px;
-      color: #666;
-    }
-  </style>
 </head>
 
 <body>
-  <div class="container">
-    <h1>外送平台訂閱方案問卷</h1>
-    <p>感謝您參與本研究。</p>
-    <p>系統將隨機分配一份問卷版本給您填答。</p>
-    <p>請點選下方按鈕開始問卷。</p>
-
-    <button onclick="goSurvey()">開始填答</button>
-
-    <p class="note">請依照頁面指示完成填答，問卷沒有標準答案。</p>
-  </div>
 
   <script>
+    // 五個問卷版本（保留原始網址）
     const surveys = [
       { version: "A版", url: "https://www.surveycake.com/s/QyO6y" },
       { version: "B版", url: "https://www.surveycake.com/s/MbbKB" },
@@ -72,26 +19,46 @@
       { version: "E版", url: "https://www.surveycake.com/s/oOO3Z" }
     ];
 
-    function goSurvey() {
-      const storageUrlKey = "assignedSurveyUrl_surveycake_v1";
-      const storageVersionKey = "assignedSurveyVersion_surveycake_v1";
+    // 儲存分配結果的 Key
+    const storageUrlKey = "assignedSurveyUrl_surveycake_v1";
+    const storageVersionKey = "assignedSurveyVersion_surveycake_v1";
 
-      let assignedSurvey = localStorage.getItem(storageUrlKey);
-      let assignedVersion = localStorage.getItem(storageVersionKey);
+    let assignedSurvey;
+
+    try {
+      // 讀取使用者先前分配的版本
+      assignedSurvey = localStorage.getItem(storageUrlKey);
 
       const currentUrls = surveys.map(survey => survey.url);
 
+      // 如果沒有分配紀錄，或原本的網址已不在目前版本中
       if (!assignedSurvey || !currentUrls.includes(assignedSurvey)) {
-        const randomIndex = Math.floor(Math.random() * surveys.length);
-        assignedSurvey = surveys[randomIndex].url;
-        assignedVersion = surveys[randomIndex].version;
 
+        // 隨機抽選 A、B、C、D、E 其中一個版本
+        const randomIndex = Math.floor(Math.random() * surveys.length);
+
+        assignedSurvey = surveys[randomIndex].url;
+        const assignedVersion = surveys[randomIndex].version;
+
+        // 儲存分配結果
         localStorage.setItem(storageUrlKey, assignedSurvey);
         localStorage.setItem(storageVersionKey, assignedVersion);
       }
 
-      window.location.href = assignedSurvey;
+    } catch (error) {
+      // 若瀏覽器無法使用 localStorage，則直接隨機分配
+      const randomIndex = Math.floor(Math.random() * surveys.length);
+      assignedSurvey = surveys[randomIndex].url;
     }
+
+    // 直接跳轉至分配到的問卷，不顯示中間首頁
+    window.location.replace(assignedSurvey);
+
   </script>
+
+  <p style="text-align:center; font-family:Arial,sans-serif;">
+    正在為您分配問卷，請稍候...
+  </p>
+
 </body>
 </html>
